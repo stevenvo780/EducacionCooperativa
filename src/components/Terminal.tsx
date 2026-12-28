@@ -209,6 +209,7 @@ const Terminal: React.FC<TerminalProps> = ({
   const showHubError = status === TerminalConnectionStatus.Error || (!hubConnected && status !== TerminalConnectionStatus.Offline);
   const workerOnline = workspaceWorkerStatus === WorkerStatusValue.Online;
   const workerOffline = workspaceWorkerStatus === WorkerStatusValue.Offline || workspaceWorkerStatus === WorkerStatusValue.Unknown;
+  const workerPaused = workspaceWorkerStatus === WorkerStatusValue.Offline && !showHubError;
 
   if (effectiveSessionId && sessionActive) {
       return (
@@ -254,14 +255,16 @@ const Terminal: React.FC<TerminalProps> = ({
             <h2 className="text-2xl font-bold text-white">
                 {workerOnline
                     ? 'Worker Conectado'
-                    : workerOffline
-                        ? `Sin Worker para "${workspaceName || (isPersonalWorkspace ? 'Espacio Personal' : 'este espacio')}"`
-                        : 'Error de Conexión'}
+                    : showHubError
+                        ? 'Error de Conexión'
+                        : workerPaused
+                            ? 'Terminal en pausa'
+                            : 'Comprobando la terminal…'}
             </h2>
 
-            {workerOffline && !showHubError && (
+            {workerPaused && (
                 <p className="text-amber-400/80 text-sm -mt-2">
-                    Este espacio de trabajo necesita un worker dedicado para funcionar
+                    Tus archivos están guardados.
                 </p>
             )}
 
